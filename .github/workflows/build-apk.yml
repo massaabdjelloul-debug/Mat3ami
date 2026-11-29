@@ -22,10 +22,10 @@ jobs:
           gradle-version: '8.7'
 
       - name: Extract project
-        run: unzip -o Mat3ami_Android_Project.zip -d project
+        run: u
 
       - name: Build APK
-        run: |
+        run: |run: unzip -o mat3ami_honor_x50.zip -d project
           cd project
           gradle assembleDebug
 
