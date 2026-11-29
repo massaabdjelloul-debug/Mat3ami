@@ -10,9 +10,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -25,16 +31,26 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Extract project
-        run: unzip -o mat3ami_honor_x50.zip -d project
+      - name: Prepare web app
+        run: |
+          mkdir www
+          unzip -o mat3ami_honor_x50.zip -d www
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+
+      - name: Create Android project
+        run: |
+          npx cap init Mat3ami com.mat3ami.app --web-dir=www
+          npx cap add android
+          npx cap sync android
 
       - name: Build APK
         run: |
-          cd project
+          cd android
           gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Mat3ami-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
